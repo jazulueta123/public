@@ -1,0 +1,6 @@
+Bingo: voces de los personajes / character voices
+Generadas con (y después modificadas en tono, timbre y efectos) / generated with (then modified in pitch, timbre and effects):
+- Supertonic 3 (Supertone), MIT: es en fr pt de it gl ar hi ja ru el
+- Kokoro v1.0 multi-lang (hexgrad), Apache 2.0: zh
+- Piper eu_ES-antton-medium, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/: eu
+- Piper ca_ES-upc_ona-medium (FestCat, UPC), CC BY-SA 3.0 ES https://creativecommons.org/licenses/by-sa/3.0/es/: ca (los archivos ca-*.bin se comparten con la misma licencia / shared under the same licence)
