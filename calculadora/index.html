@@ -75,7 +75,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}main{height:
 <label>Hora que sale<select id="mm"><option value="1">Minuto siguiente</option><option value="0">Hora actual</option></select></label>
 <label>Al pulsar =, escribir la fecha con / y :<input id="ms" type="checkbox"></label>
 <p id="me" style="margin-top:12px"></p>
-<p>Pulsa C antes de empezar. Al llegar al número mágico, da igual dónde toquen el teclado: se va escribiendo el número calculado y con cinco toques está completo. Si tocan con varios dedos, o dejan de tocar, se termina solo.</p><p>El cursor deja de parpadear cuando está completo. Entonces pulsa =. Para cancelar el truco a medias, mantén pulsada la C.</p>
+<p>Pulsa C antes de empezar. Al llegar al número mágico, da igual dónde toquen el teclado: se va escribiendo el número calculado y con cinco toques está completo. Si tocan con varios dedos, o dejan de tocar, se termina solo.</p><p>El cursor deja de parpadear cuando está completo. Entonces pulsa =. C y borrar funcionan nada más poner el signo y también con el número ya completo. Mientras se escribe cuentan como un toque más; para cancelar en ese momento, mantén pulsada la C.</p>
 <p>Después, toca el resultado y se convertirá en fecha y hora.</p>
 <button class="ok">Volver a la calculadora</button></div>
 <div id="aviso" hidden></div>
@@ -152,9 +152,10 @@ function limpia(){t=[];base=0;exacto=null;res=false;truco=null}
 const lleno=()=>truco.k>=truco.f.s.length;
 let auto=0,toque=0;
 function escribeSolo(){clearTimeout(auto);if(truco&&truco.k&&!lleno()){pulsaMagia();dibuja();auto=setTimeout(escribeSolo,130)}}
-function toqueMagico(k,dedos){
-  const antes=toque;toque=Date.now();
-  if(lleno()){if(k==="="&&Math.abs(toque-antes)>500)igual();return} // completo: solo vale =, y no si aún están tocando
+function toqueMagico(k,dedos,hace){
+  if((k==="C"||k==="B")&&dedos<2&&(truco.k?lleno()&&hace>700:hace<1500)){
+    clearTimeout(auto);if(k==="C")limpia();else if(truco.k)truco.k=truco.n=0;else borra();return}
+  if(lleno()){if(k==="="&&hace>500)igual();return} // completo: solo vale =, y no si aún están tocando
   pulsaMagia();clearTimeout(auto);
   auto=setTimeout(escribeSolo,dedos>1||k==="="?130:900)} // con varios dedos, o si paran, se termina solo
 function igual(){
@@ -193,8 +194,9 @@ const T=[["C","C","r","Borrar todo"],["B",ic('<path d="M8.4 5H20a2 2 0 0 1 2 2v1
  "1","2","3",["+",ic('<path d="M4 12h16M12 4v16" stroke-width="3.4" stroke-linecap="butt"/>'),"o","Sumar"],["(","( )","","Paréntesis"],"0",[".",",","","Coma"],["=",ic('<path d="M3.5 8.2h17M3.5 15.8h17" stroke-width="3.4" stroke-linecap="butt"/>'),"g","Igual"]];
 $("teclas").innerHTML=T.map(k=>typeof k==="string"?[k,k,"",k]:k).map(([k,h,c,n])=>`<button data-k="${k}" class="${c}" aria-label="${n}">${h}</button>`).join("");
 function tecla(k,dedos=1){
-  if(truco){toqueMagico(k,dedos);return dibuja()}
-  if(res&&fecha){const antes=toque;toque=Date.now();if(Math.abs(toque-antes)<800)return} // que no borren el resultado si siguen tocando
+  const hace=Math.abs(Date.now()-toque);toque=Date.now();
+  if(truco){toqueMagico(k,dedos,hace);return dibuja()}
+  if(res&&fecha&&hace<800)return; // que no borren el resultado si siguen tocando
   if(!k)return;
   if(k==="C")limpia();else if(k==="B")borra();else if(k==="%")porciento();else if(k==="(")parentesis();else if(k==="=")igual();else if("+-*/".includes(k))operador(k);else digito(k);
   if(!res)fecha=null;dibuja()}
